@@ -5,7 +5,8 @@ An independent uniform a_gen makes b uniform before rejection and independent of
 vector, so b can be sampled directly.
 The experiment only computes N(s) and the rounding distribution; it does not simulate consecutive
 retries under a fixed seedA or the signing process.
-Floor rounding and 2-bit truncation are included as controls. The randomness here is only for reproducing the experiment.
+The controls round down to a multiple of 2 or round to the nearest multiple of 4 (ties to even).
+The random seed is fixed for reproducibility.
 """
 
 import numpy as np

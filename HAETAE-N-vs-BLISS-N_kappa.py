@@ -1,5 +1,5 @@
 # HAETAE (CHES 2024) introduces N to estimate an upper bound on the norm of polynomial products; the idea is related to N_kappa in DDLL13.
-# It is known that one cannot mathematically prove which bound is tighter; so under HAETAE-120 parameters, whose upper bound is actually tighter?
+# Which bound is tighter on the sampled HAETAE-120 candidates? The comparison is empirical.
 
 """HAETAE paper reading example (Python 3 + NumPy).
 

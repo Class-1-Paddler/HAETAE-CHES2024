@@ -1,2 +1,2 @@
 # HAETAE-CHES2024
-Some of my analysis code for HAETAE (CHES2024).
+Analysis of Selected Components of HAETAE (CHES 2024)
