@@ -1,2 +1,2 @@
 # HAETAE-CHES2024
-本人对HAETAE（CHES2024）中的一些分析代码
+Some of my analysis code for HAETAE (CHES2024).
