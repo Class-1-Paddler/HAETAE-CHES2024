@@ -1,9 +1,11 @@
-"""复核 HAETAE 公钥舍入与 KeyGen 筛选。运行 python haetae_vk_rounding_check.py（需 NumPy）。
+"""Re-check HAETAE public-key rounding and KeyGen rejection. Run: python haetae_vk_rounding_check.py (requires NumPy).
 
-依据 ePrint 2023/624 第 9–10 页、图 8、表 4。每条样本是独立的一次候选。
-独立均匀的 a_gen 使 b 在筛选前均匀且独立于原始短向量，故可直接采样 b。
-实验只计算 N(s) 和舍入分布，未模拟固定 seedA 下的连续重试或签名过程。
-向下取整与截两位为对照。这里的随机数仅用于复现实验。
+Based on ePrint 2023/624 pages 9-10, Figure 8, Table 4. Each sample is an independent candidate.
+An independent uniform a_gen makes b uniform before rejection and independent of the raw short
+vector, so b can be sampled directly.
+The experiment only computes N(s) and the rounding distribution; it does not simulate consecutive
+retries under a fixed seedA or the signing process.
+Floor rounding and 2-bit truncation are included as controls. The randomness here is only for reproducing the experiment.
 """
 
 import numpy as np
@@ -13,7 +15,7 @@ Q, N = 64513, 256
 SEED = 20261225
 BATCHES, BATCH_SIZE = 100, 100
 PARAMETERS = [
-    # 级别, k, ell, tau, gamma, 论文使用的舍入
+    # level, k, ell, tau, gamma, rounding used in the paper
     (120, 2, 4, 58, 48.858, "HAETAE-1"),
     (180, 3, 6, 80, 57.707, "HAETAE-1"),
     (260, 4, 7, 128, 55.130, "full"),
@@ -21,7 +23,7 @@ PARAMETERS = [
 
 
 def nearest_residue(b, d):
-    """舍入到 2**d 的倍数，等距离时取商为偶数的那个，返回 b 减重构值。"""
+    """Round to a multiple of 2**d; on ties choose the one with an even quotient. Return b minus the reconstructed value."""
     step = 1 << d
     r = b % step
     up = (2 * r > step) | ((2 * r == step) & ((b // step) % 2 == 1))
@@ -49,7 +51,7 @@ def check_rounding():
             a = (b - t) % Q
             assert np.all((2 * (a - (b - r) + t - r)) % (2 * Q) == 0)
 
-    # 玩具例子，穷举独立均匀的 a 和 u，固定任一高位后检查有效列的分布。
+    # Toy example: exhaust independent uniform a and u; fix any high part and check the effective-column distribution.
     q = 13
     a, u = np.mgrid[0:q, 0:q]
     b = (a + u) % q
@@ -63,11 +65,11 @@ def check_rounding():
 
 
 def required_gamma(tail, tau, check=False):
-    """返回每个候选的 sqrt(N(s)/n)。tail 略去首坐标常数多项式 1。"""
+    """Return sqrt(N(s)/n) for each candidate. tail omits the first-coordinate constant polynomial 1."""
     spectrum = np.fft.fft(tail, 2*N, axis=-1)[..., 1::2]
     energy = 1 + (abs(spectrum)**2).sum(axis=1)
     if check:
-        # 用直接多项式求值交叉检查第一条样本的所有复数根。
+        # Cross-check all complex roots of the first sample by direct polynomial evaluation.
         roots = np.exp(-1j * np.pi * (2*np.arange(N) + 1) / N)
         direct = np.polynomial.polynomial.polyval(roots, tail[0].T)
         np.testing.assert_allclose(spectrum[0], direct, rtol=1e-9, atol=1e-9)
